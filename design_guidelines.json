@@ -1,0 +1,103 @@
+{
+  "theme": "dark",
+  "typography": {
+    "headings": "Chivo",
+    "body": "IBM Plex Sans",
+    "data_numbers": "JetBrains Mono",
+    "rules": [
+      "Use tight letter spacing for headings.",
+      "Use JetBrains Mono for all numbers, prices, percentages, and tickers.",
+      "Never use Inter for headings."
+    ]
+  },
+  "colors": {
+    "background": "#050505",
+    "card": "#0A0A0E",
+    "primary": "#EAB308",
+    "accent_positive": "#00FF66",
+    "accent_negative": "#FF3366",
+    "accent_info": "#00F0FF",
+    "muted": "#8A8A93",
+    "border": "#27272A",
+    "rules": "No generic full-screen gradients. Use deep black base. Ensure minimum 4.5:1 contrast. Use pure neon green and signal red for price actions."
+  },
+  "visual_enhancers": {
+    "surfaces": [
+      "Glassmorphism (The 'Crystal' Variant) for Sticky Headers: bg-black/60, backdrop-blur-2xl, border-b border-white/10.",
+      "Grid Borders (The 'Technical' Look) for dashboard cards: 1px solid border-border/40, hover with slight lift and glow."
+    ],
+    "textures": [
+      "Subtle noise overlay on the background to kill digital flatness."
+    ]
+  },
+  "grids_and_layouts": {
+    "spacing_system": "Generous Spacing: p-6, p-8 for cards.",
+    "bento_grid": "High Density Grid for Analytics (grid-cols-1 md:grid-cols-3 lg:grid-cols-4). Tight gaps (gap-4). Every pixel utilized.",
+    "alignment": "Left-align data. Right-align numbers in tables.",
+    "containers": "CRITICAL: Containers with borders must have internal padding (p-6 or p-8) to prevent text collision."
+  },
+  "motion_and_interactions": {
+    "rules": [
+      "Hover states for all interactive elements: hover:bg-white/5, subtle scale up.",
+      "Pulse animation on 'live' indicators (e.g. real-time web sockets).",
+      "Smooth layout transitions.",
+      "ALWAYS explicitly set text color on hover - never rely on inheritance."
+    ]
+  },
+  "accessibility": {
+    "rules": [
+      "All interactive elements MUST include data-testid attribute.",
+      "Focus states must have higher contrast.",
+      "Text over images needs text-shadow.",
+      "DO NOT use complete transparent background in header, overlays, any surface that has content under it."
+    ]
+  },
+  "media": {
+    "icons_library": "lucide-react",
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1658243766433-0144532e850c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwyfHxyb2JvdCUyMG5lb258ZW58MHx8fHwxNzg0MTc0Mjc2fDA&ixlib=rb-4.1.0&q=85",
+        "category": "AI Analyst Avatar",
+        "description": "Floating neon robot avatar for the AI Analyst chat interface."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1770894807442-108cc33c0a7a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGRhcmslMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc4NDE3NDI3Nnww&ixlib=rb-4.1.0&q=85",
+        "category": "User Avatar",
+        "description": "Professional portrait for user profile."
+      },
+      {
+        "url": "https://images.pexels.com/photos/36346048/pexels-photo-36346048.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "category": "Background Texture",
+        "description": "Dark abstract metal grid for hero section or login background."
+      }
+    ]
+  },
+  "3d_libraries": {
+    "recommendation": "Use Recharts for standard sparklines/charts. Apply customized dark theme (remove grid lines, use vibrant stroke colors, gradient fill with opacity)."
+  },
+  "instructions_to_main_agent": [
+    "Prioritize Dark Mode. Force dark mode in tailwind config.",
+    "Use standard Recharts for the Technical Indicators and Sparklines. Apply gradient fills to area charts.",
+    "For the Conversational AI Analyst, use a chat UI with distinct user/AI message bubbles. Use the AI Analyst Avatar.",
+    "Implement Watchlist as a horizontal scrolling list or a dedicated side panel.",
+    "DO NOT use generic centered layouts. Use a complex High Density Grid for the dashboard.",
+    "NEVER use Inter for headings. Include Google Fonts for Chivo, IBM Plex Sans, and JetBrains Mono.",
+    "In tailwind.config.js, ensure colors reflect the guidelines.",
+    "You have .js files not .tsx files, so write React code in .js/.jsx extensions.",
+    "Shadcn components have opinionated rules, change these when customizing. For example, the tablist component has a fixed height class h-9, override it with h-auto."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. Avoid this: make creative, distinctive frontends.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: transition: all.",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; }.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "All interactive and key informational elements MUST include a data-testid attribute.",
+    "Use sonner for toasts, located in /app/frontend/src/components/ui/sonner.js"
+  ]
+}
