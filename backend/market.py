@@ -295,26 +295,191 @@ async def fetch_coin_detail(coin_id: str):
 async def coins_cached():
     if _cache["coins"]["data"]:
         return _cache["coins"]["data"]
-    return await fetch_coins()
+    try:
+        return await fetch_coins()
+    except Exception:
+        return []
 
 
 async def intraday_cached():
-    data = _intra_cache["data"]
-    if data and all(c["predictions"]["15m"] for c in data):
-        return data
-    return await fetch_intraday()
+    if _intra_cache["data"]:
+        return _intra_cache["data"]
+    try:
+        return await fetch_intraday()
+    except Exception:
+        return []
+
+
+# ---------------- Macro / Derivatives / Trending ----------------
+_macro_cache = {"ts": 0, "data": None}
+_deriv_cache = {"ts": 0, "data": None}
+_trend_cache = {"ts": 0, "data": None}
+DERIV_TARGETS = {"BTC", "ETH", "SOL", "XRP", "DOGE"}
+
+
+async def fetch_macro(force=False):
+    now = time.time()
+    if not force and _macro_cache["data"] and now - _macro_cache["ts"] < 300:
+        return _macro_cache["data"]
+    macro = dict(_macro_cache["data"] or {})
+    try:
+        g = await _get("/global", {})
+        d = g.get("data", {})
+        mcp = d.get("market_cap_percentage", {})
+        macro.update({
+            "total_market_cap": d.get("total_market_cap", {}).get("usd"),
+            "total_volume": d.get("total_volume", {}).get("usd"),
+            "market_cap_change_24h": round(d.get("market_cap_change_percentage_24h_usd", 0) or 0, 2),
+            "btc_dominance": round(mcp.get("btc", 0) or 0, 2),
+            "eth_dominance": round(mcp.get("eth", 0) or 0, 2),
+            "active_coins": d.get("active_cryptocurrencies"),
+        })
+    except Exception:
+        pass
+    try:
+        async with httpx.AsyncClient(timeout=12) as c:
+            r = await c.get("https://api.alternative.me/fng/", params={"limit": 1})
+            fng = r.json()["data"][0]
+            macro["fear_greed"] = int(fng["value"])
+            macro["fear_greed_label"] = fng["value_classification"]
+    except Exception:
+        macro.setdefault("fear_greed", None)
+        macro.setdefault("fear_greed_label", None)
+    if macro:
+        _macro_cache.update({"ts": now, "data": macro})
+    return macro
+
+
+def _f(x, default=0.0):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return default
+
+
+async def fetch_derivatives(force=False):
+    now = time.time()
+    if not force and _deriv_cache["data"] and now - _deriv_cache["ts"] < 180:
+        return _deriv_cache["data"]
+    try:
+        data = await _get("/derivatives", {})
+    except Exception:
+        return _deriv_cache["data"] or []
+
+    agg = {}
+    for it in data:
+        if it.get("contract_type") != "perpetual":
+            continue
+        idx = (it.get("index_id") or "").upper()
+        if idx not in DERIV_TARGETS:
+            continue
+        a = agg.setdefault(idx, {"fr": [], "oi": 0.0, "vol": 0.0, "n": 0, "price": None})
+        fr = it.get("funding_rate")
+        if fr is not None:
+            a["fr"].append(_f(fr))
+        a["oi"] += _f(it.get("open_interest"))
+        a["vol"] += _f(it.get("volume_24h"))
+        a["n"] += 1
+        if a["price"] is None and it.get("price"):
+            a["price"] = _f(it.get("price"))
+
+    out = []
+    for sym, a in agg.items():
+        avg_fr = round(sum(a["fr"]) / len(a["fr"]), 4) if a["fr"] else 0.0
+        out.append({
+            "symbol": sym,
+            "avg_funding": avg_fr,
+            "open_interest": round(a["oi"]),
+            "volume_24h": round(a["vol"]),
+            "markets": a["n"],
+            "price": a["price"],
+            "bias": "Longs crowded" if avg_fr > 0.005 else "Shorts crowded" if avg_fr < -0.005 else "Balanced",
+        })
+    out.sort(key=lambda x: x["open_interest"], reverse=True)
+    _deriv_cache.update({"ts": now, "data": out})
+    return out
+
+
+async def fetch_trending(force=False):
+    now = time.time()
+    if not force and _trend_cache["data"] and now - _trend_cache["ts"] < 300:
+        return _trend_cache["data"]
+    try:
+        data = await _get("/search/trending", {})
+    except Exception:
+        return _trend_cache["data"] or []
+    out = []
+    for i, c in enumerate(data.get("coins", [])[:12]):
+        it = c.get("item", {})
+        d = it.get("data", {})
+        chg = (d.get("price_change_percentage_24h") or {}).get("usd")
+        out.append({
+            "id": it.get("id"),
+            "name": it.get("name"),
+            "symbol": (it.get("symbol") or "").upper(),
+            "thumb": it.get("large") or it.get("thumb"),
+            "rank": it.get("market_cap_rank"),
+            "buzz_rank": i + 1,
+            "change_24h": round(chg, 2) if chg is not None else None,
+            "sparkline": d.get("sparkline"),
+        })
+    _trend_cache.update({"ts": now, "data": out})
+    return out
+
+
+async def macro_cached():
+    return _macro_cache["data"] or await fetch_macro()
+
+
+async def deriv_cached():
+    return _deriv_cache["data"] if _deriv_cache["data"] is not None else await fetch_derivatives()
+
+
+async def trending_cached():
+    return _trend_cache["data"] if _trend_cache["data"] is not None else await fetch_trending()
+
+
+_news_cache = {"ts": 0, "data": None}
+
+
+async def fetch_news(force=False):
+    now = time.time()
+    if not force and _news_cache["data"] and now - _news_cache["ts"] < 300:
+        return _news_cache["data"]
+    try:
+        async with httpx.AsyncClient(timeout=15) as c:
+            r = await c.get("https://min-api.cryptocompare.com/data/v2/news/",
+                            params={"lang": "EN"})
+            items = r.json().get("Data", [])
+    except Exception:
+        return _news_cache["data"] or []
+    out = []
+    for it in items[:24]:
+        out.append({
+            "id": str(it.get("id")),
+            "title": it.get("title"),
+            "url": it.get("url"),
+            "source": (it.get("source_info") or {}).get("name") or it.get("source"),
+            "image": it.get("imageurl"),
+            "published_on": it.get("published_on"),
+            "categories": (it.get("categories") or "").split("|")[:3],
+            "body": (it.get("body") or "")[:220],
+        })
+    _news_cache.update({"ts": now, "data": out})
+    return out
+
+
+async def news_cached():
+    return _news_cache["data"] if _news_cache["data"] is not None else await fetch_news()
 
 
 async def refresh_loop():
     """Keep caches warm in the background so user requests never block on CoinGecko."""
     while True:
-        try:
-            await fetch_coins(force=True)
-        except Exception:
-            pass
-        await asyncio.sleep(20)
-        try:
-            await fetch_intraday(force=True)
-        except Exception:
-            pass
-        await asyncio.sleep(40)
+        for fn in (fetch_coins, fetch_macro, fetch_derivatives, fetch_trending, fetch_news, fetch_intraday):
+            try:
+                await fn(force=True)
+            except Exception:
+                pass
+            await asyncio.sleep(9)
+        await asyncio.sleep(6)

@@ -8,12 +8,14 @@ import { fmtPrice, fmtCap, pctColor, signalColor } from "@/lib/format";
 export default function Dashboard() {
   const [coins, setCoins] = useState(null);
   const [watch, setWatch] = useState([]);
+  const [trending, setTrending] = useState([]);
   const nav = useNavigate();
 
   const load = () => api.get("/market/coins").then((r) => setCoins(r.data));
   useEffect(() => {
     load();
     api.get("/auth/me").then((r) => setWatch(r.data.watchlist || []));
+    api.get("/trending").then((r) => setTrending(r.data || []));
     const t = setInterval(load, 60000);
     return () => clearInterval(t);
   }, []);

@@ -8,8 +8,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        heading: ['Chivo', 'sans-serif'],
-        body: ['"IBM Plex Sans"', 'sans-serif'],
+        heading: ['Sora', 'sans-serif'],
+        body: ['Manrope', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       borderRadius: {

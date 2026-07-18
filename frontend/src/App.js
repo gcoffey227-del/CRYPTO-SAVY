@@ -8,6 +8,9 @@ import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import Predictions from "@/pages/Predictions";
 import Intraday from "@/pages/Intraday";
+import Macro from "@/pages/Macro";
+import Wallet from "@/pages/Wallet";
+import Easy from "@/pages/Easy";
 import Experts from "@/pages/Experts";
 import CoinDetail from "@/pages/CoinDetail";
 
@@ -26,8 +29,11 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<Protected><Dashboard /></Protected>} />
+            <Route path="/easy" element={<Protected><Easy /></Protected>} />
             <Route path="/predictions" element={<Protected><Predictions /></Protected>} />
             <Route path="/signals" element={<Protected><Intraday /></Protected>} />
+            <Route path="/macro" element={<Protected><Macro /></Protected>} />
+            <Route path="/wallet" element={<Protected><Wallet /></Protected>} />
             <Route path="/experts" element={<Protected><Experts /></Protected>} />
             <Route path="/coin/:id" element={<Protected><CoinDetail /></Protected>} />
             <Route path="*" element={<Navigate to="/" replace />} />

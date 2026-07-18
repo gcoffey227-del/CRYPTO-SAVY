@@ -20,10 +20,18 @@ export default function Experts() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [autopilotAccess, setAutopilotAccess] = useState(false);
+  const [autopilotCost, setAutopilotCost] = useState(0);
+  const [loadingAccess, setLoadingAccess] = useState(false);
+  const [accessMessage, setAccessMessage] = useState("");
   const endRef = useRef(null);
 
   useEffect(() => {
-    api.get("/experts").then((r) => setExperts(r.data));
+    api.get("/experts").then((r) => {
+      setExperts(r.data.experts || []);
+      setAutopilotAccess(r.data.autopilot_access || false);
+      setAutopilotCost(r.data.autopilot_cost || 0);
+    });
     api.get("/market/coins").then((r) => setCoins(r.data));
   }, []);
 
