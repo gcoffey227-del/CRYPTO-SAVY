@@ -362,8 +362,10 @@ async def place_trade(body: TradeInput, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=400, detail="Unsupported asset")
     if body.side not in ("CALL", "PUT"):
         raise HTTPException(status_code=400, detail="Invalid side")
-    if body.timeframe not in ("15m", "60m"):
+    if body.timeframe not in ("15m", "30m", "45m", "60m"):
         raise HTTPException(status_code=400, detail="Invalid timeframe")
+    stake = round(float(body.stake), 2)
+    if stake < 1:
         raise HTTPException(status_code=400, detail="Minimum stake is $1")
 
     doc = await db.users.find_one({"_id": ObjectId(user["id"])})
@@ -388,7 +390,7 @@ async def place_trade(body: TradeInput, user: dict = Depends(get_current_user)):
     except Exception:
         pass
 
-    mins = 15 if body.timeframe == "15m" else 60
+    mins = {"15m": 15, "30m": 30, "45m": 45, "60m": 60}[body.timeframe]
     now = datetime.now(timezone.utc)
     trade = {
         "user_id": user["id"], "coin_id": body.coin_id, "symbol": c["symbol"],
@@ -403,9 +405,7 @@ async def place_trade(body: TradeInput, user: dict = Depends(get_current_user)):
     res = await db.trades.insert_one(trade)
     trade["id"] = str(res.inserted_id)
     trade.pop("_id", None)
-    new_balance = round(balance - total_cost
-    trade.pop("_id", None)
-    new_balance = round(balance - stake, 2)
+    new_balance = round(balance - total_cost, 2)
     return {"trade": trade, "balance": new_balance}
 
 

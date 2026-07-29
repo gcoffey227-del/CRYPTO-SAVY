@@ -153,7 +153,15 @@ async def fetch_coins(force=False):
     return coins
 
 
-FOCUS = {"bitcoin": "BTC", "ethereum": "ETH", "dogecoin": "DOGE", "hyperliquid": "HYPE"}
+FOCUS = {
+    "bitcoin": "BTC",
+    "ethereum": "ETH",
+    "solana": "SOL",
+    "ripple": "XRP",
+    "dogecoin": "DOGE",
+    "binancecoin": "BNB",
+    "hyperliquid": "HYPE",
+}
 _intra_cache = {"ts": 0, "data": None}
 
 
@@ -253,16 +261,33 @@ async def fetch_intraday(force=False):
             prices = [p[1] for p in chart.get("prices", [])]
         except Exception:
             prices = []
-        await asyncio.sleep(1.5)  # spread calls to respect CoinGecko rate limits
+        await asyncio.sleep(2.0)  # spread calls to respect CoinGecko rate limits
+
+        # Fallback: use the 7d hourly sparkline from the coins list when the
+        # per-coin chart is rate-limited, so predictions are never empty.
+        if not prices and m.get("sparkline"):
+            prices = [p for p in m["sparkline"] if p]
 
         if prices:
-            p15 = prices[::3] if len(prices) > 3 else prices
-            p60 = prices[::12] if len(prices) > 12 else prices
-            preds = {"15m": _tf_prediction(p15, 15), "60m": _tf_prediction(p60, 60)}
+            # CoinGecko 1-day chart returns ~5-minute buckets. Downsample per
+            # timeframe, but never below the 8-point minimum needed to predict.
+            def _bucket(step):
+                s = prices[::step]
+                return s if len(s) >= 8 else prices[-max(8 * step // 3, 8):]
+            p15 = _bucket(3)
+            p30 = _bucket(6)
+            p45 = _bucket(9)
+            p60 = _bucket(12)
+            preds = {
+                "15m": _tf_prediction(p15, 15),
+                "30m": _tf_prediction(p30, 30),
+                "45m": _tf_prediction(p45, 45),
+                "60m": _tf_prediction(p60, 60),
+            }
         elif cid in prev:
             preds = prev[cid]["predictions"]  # keep last good predictions on failure
         else:
-            preds = {"15m": None, "60m": None}
+            preds = {"15m": None, "30m": None, "45m": None, "60m": None}
 
         out.append({
             "id": cid,

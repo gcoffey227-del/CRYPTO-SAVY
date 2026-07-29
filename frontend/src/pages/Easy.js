@@ -12,6 +12,8 @@ import { Center } from "@/pages/Dashboard";
 
 const TF = [
   { key: "15m", label: "Next 15 min" },
+  { key: "30m", label: "Next 30 min" },
+  { key: "45m", label: "Next 45 min" },
   { key: "60m", label: "Next hour" },
 ];
 

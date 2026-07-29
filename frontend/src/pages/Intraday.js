@@ -11,6 +11,8 @@ import { Center } from "@/pages/Dashboard";
 
 const TF = [
   { key: "15m", label: "15 min" },
+  { key: "30m", label: "30 min" },
+  { key: "45m", label: "45 min" },
   { key: "60m", label: "1 hour" },
 ];
 
@@ -64,8 +66,8 @@ export default function Intraday() {
       </div>
       <h1 className="mt-2 font-heading text-4xl font-black sm:text-5xl">Live Signals</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
-        Surge probability and CALL / PUT plays for <span className="text-white">BTC, ETH, HYPE & DOGE</span> on the
-        15-minute and 1-hour charts — sized to your funded capital.
+        Surge probability and CALL / PUT plays for <span className="text-white">BTC, ETH, SOL, XRP, DOGE, BNB & HYPE</span> on the
+        15 / 30 / 45-minute and 1-hour charts — sized to your funded capital.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -134,7 +136,7 @@ export default function Intraday() {
                   <div className="mt-5 flex items-end justify-between">
                     <div>
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {up ? "Surge probability" : "Downside probability"} · next {tf === "15m" ? "15m" : "1h"}
+                        {up ? "Surge probability" : "Downside probability"} · next {tf === "60m" ? "1h" : tf}
                       </div>
                       <div className="flex items-center gap-2">
                         <DirIcon className="h-6 w-6" style={{ color: col }} />
